@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPortal — Student Academic Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #122040;
+    --navy-light: #1a3060;
+    --blue: #1e5bce;
+    --blue-bright: #2d7aff;
+    --teal: #00c6b8;
+    --gold: #f5b942;
+    --white: #ffffff;
+    --off-white: #f0f4ff;
+    --muted: #8a9bc2;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #071020 0%, #0d1f3c 60%, #0f2a50 100%);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .header-top {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 0 32px; height: 64px;
+    max-width: 1600px; margin: 0 auto;
+  }
+  .logo { display:flex; align-items:center; gap:14px; }
+  .logo-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    display:flex; align-items:center; justify-content:center;
+    font-size: 20px; font-weight: 800; letter-spacing:-1px;
+    box-shadow: 0 4px 16px rgba(45,122,255,0.4);
+  }
+  .logo-text h1 { font-size:18px; font-weight:700; letter-spacing:0.5px; }
+  .logo-text span { font-size:11px; color: var(--muted); font-weight:400; letter-spacing:1px; text-transform:uppercase; }
+  .header-user { display:flex; align-items:center; gap:16px; }
+  .notif-btn {
+    width:38px; height:38px; border-radius:50%;
+    background: var(--card); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; position:relative; transition:all 0.2s;
+  }
+  .notif-btn:hover { background: rgba(255,255,255,0.1); }
+  .notif-dot {
+    width:8px; height:8px; border-radius:50%; background: var(--gold);
+    position:absolute; top:7px; right:7px;
+    box-shadow: 0 0 6px var(--gold);
+  }
+  .user-avatar {
+    width:38px; height:38px; border-radius:50%;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; cursor:pointer;
+    box-shadow: 0 0 0 2px rgba(45,122,255,0.4);
+  }
+  .user-name { font-size:13px; font-weight:500; }
+  .user-roll { font-size:11px; color: var(--muted); font-family:'JetBrains Mono'; }
+
+  /* ── NAV TABS ── */
+  .nav-bar {
+    background: rgba(10,22,40,0.95);
+    border-bottom: 1px solid var(--border);
+    max-width: 1600px; margin: 0 auto;
+    padding: 0 32px;
+    display:flex; gap:4px; overflow-x:auto;
+  }
+  .nav-bar::-webkit-scrollbar { display:none; }
+  .nav-tab {
+    padding: 14px 18px; font-size:13px; font-weight:500;
+    color: var(--muted); cursor:pointer; border:none; background:none;
+    white-space:nowrap; position:relative;
+    transition: color 0.2s;
+    display:flex; align-items:center; gap:7px;
+  }
+  .nav-tab:hover { color: var(--white); }
+  .nav-tab.active { color: var(--blue-bright); }
+  .nav-tab.active::after {
+    content:''; position:absolute; bottom:0; left:0; right:0;
+    height:2px; background: var(--blue-bright);
+    border-radius:2px 2px 0 0;
+  }
+  .tab-icon { font-size:15px; }
+
+  /* ── LAYOUT ── */
+  .main-wrap {
+    max-width: 1600px; margin: 0 auto;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    gap: 24px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {}
+  .student-card {
+    background: linear-gradient(135deg, var(--navy-light), var(--navy-mid));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px; text-align:center; margin-bottom:20px;
+    box-shadow: var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .student-card::before {
+    content:'';
+    position:absolute; top:-30px; right:-30px;
+    width:100px; height:100px; border-radius:50%;
+    background: radial-gradient(circle, rgba(45,122,255,0.2), transparent 70%);
+  }
+  .s-avatar {
+    width:72px; height:72px; border-radius:50%;
+    background: linear-gradient(135deg, var(--blue), var(--teal));
+    margin: 0 auto 14px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:800;
+    box-shadow: 0 0 0 3px rgba(45,122,255,0.3), 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .s-name { font-size:15px; font-weight:700; margin-bottom:4px; }
+  .s-id { font-family:'JetBrains Mono'; font-size:12px; color: var(--teal); margin-bottom:14px; }
+  .s-meta { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .s-meta-item {
+    background: rgba(255,255,255,0.05); border-radius:8px;
+    padding: 8px 10px; text-align:left;
+  }
+  .s-meta-label { font-size:10px; color: var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+  .s-meta-value { font-size:13px; font-weight:600; margin-top:2px; }
+
+  .sidebar-menu {}
+  .menu-group { margin-bottom:20px; }
+  .menu-title { font-size:10px; color: var(--muted); text-transform:uppercase; letter-spacing:1px; padding: 0 10px 8px; }
+  .menu-item {
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 14px; border-radius:10px;
+    font-size:13px; font-weight:500; color: var(--muted);
+    cursor:pointer; transition: all 0.2s; margin-bottom:2px;
+  }
+  .menu-item:hover { background: var(--card); color: var(--white); }
+  .menu-item.active { background: rgba(45,122,255,0.15); color: var(--blue-bright); }
+  .menu-item .mi-icon { font-size:16px; width:20px; text-align:center; }
+  .menu-badge {
+    margin-left:auto; background: var(--blue);
+    color: #fff; font-size:10px; font-weight:700;
+    padding: 2px 7px; border-radius:20px;
+  }
+  .menu-badge.gold { background: var(--gold); color: var(--navy); }
+
+  /* ── CENTER CONTENT ── */
+  .center {}
+  .welcome-bar {
+    background: linear-gradient(120deg, #0f2a50, #1a3060, #0d2040);
+    border: 1px solid rgba(45,122,255,0.3);
+    border-radius: var(--radius); padding:20px 24px;
+    margin-bottom:20px; display:flex; align-items:center; justify-content:space-between;
+    position:relative; overflow:hidden;
+  }
+  .welcome-bar::after {
+    content:'';
+    position:absolute; right:-20px; top:-20px;
+    width:200px; height:200px;
+    background: radial-gradient(circle, rgba(0,198,184,0.1) 0%, transparent 70%);
+  }
+  .welcome-text h2 { font-size:20px; font-weight:700; }
+  .welcome-text p { color: var(--muted); font-size:13px; margin-top:4px; }
+  .welcome-time { font-family:'JetBrains Mono'; font-size:24px; font-weight:500; color: var(--teal); }
+
+  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+  .stat-card {
+    background: var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px;
+    position:relative; overflow:hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor:pointer;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .stat-card::before {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  }
+  .stat-card.c1::before { background: linear-gradient(90deg, var(--blue), var(--teal)); }
+  .stat-card.c2::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
+  .stat-card.c3::before { background: linear-gradient(90deg, var(--gold), #f97316); }
+  .stat-card.c4::before { background: linear-gradient(90deg, #22c55e, #10b981); }
+  .stat-icon { font-size:24px; margin-bottom:10px; }
+  .stat-val { font-size:28px; font-weight:800; line-height:1; margin-bottom:4px; }
+  .stat-val.green { color: #22c55e; }
+  .stat-val.blue { color: var(--blue-bright); }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.purple { color: #a855f7; }
+  .stat-label { font-size:12px; color: var(--muted); }
+
+  /* attendance bar */
+  .att-pill {
+    display:inline-flex; align-items:center; gap:5px;
+    background: rgba(34,197,94,0.15); color:#22c55e;
+    font-size:10px; font-weight:700; padding: 3px 8px; border-radius:20px;
+    margin-top:6px;
+  }
+
+  /* ── TABLE SECTION ── */
+  .section { background: var(--card); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:20px; overflow:hidden; }
+  .section-head {
+    padding:18px 20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .section-head h3 { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .section-head .sh-icon { font-size:17px; }
+  .view-all { font-size:12px; color: var(--blue-bright); cursor:pointer; font-weight:500; }
+  .view-all:hover { text-decoration:underline; }
+
+  table { width:100%; border-collapse:collapse; }
+  th {
+    font-size:11px; font-weight:600; color: var(--muted);
+    text-transform:uppercase; letter-spacing:0.5px;
+    padding: 12px 20px; text-align:left;
+    background: rgba(255,255,255,0.02);
+    border-bottom:1px solid var(--border);
+  }
+  td {
+    padding: 13px 20px; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .subj-pill {
+    background: rgba(45,122,255,0.12); color: var(--blue-bright);
+    font-size:11px; font-weight:600; padding: 3px 10px; border-radius:20px;
+  }
+  .grade-badge {
+    display:inline-block; min-width:32px; text-align:center;
+    padding:3px 8px; border-radius:6px; font-weight:700; font-size:13px;
+    font-family:'JetBrains Mono';
+  }
+  .grade-A { background:rgba(34,197,94,0.15); color:#22c55e; }
+  .grade-B { background:rgba(45,122,255,0.15); color: var(--blue-bright); }
+  .grade-C { background:rgba(245,185,66,0.15); color: var(--gold); }
+
+  .att-bar-wrap { width:120px; }
+  .att-bar-track { background: rgba(255,255,255,0.1); border-radius:4px; height:6px; }
+  .att-bar-fill { height:6px; border-radius:4px; }
+  .att-pct { font-size:11px; color: var(--muted); margin-top:3px; font-family:'JetBrains Mono'; }
+
+  /* ── TIMETABLE ── */
+  .timetable-grid { padding:16px 20px; }
+  .day-row { margin-bottom:12px; }
+  .day-label { font-size:11px; color: var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+  .slots { display:flex; gap:8px; flex-wrap:wrap; }
+  .slot {
+    padding:8px 14px; border-radius:8px; font-size:12px; font-weight:600;
+    display:flex; flex-direction:column; gap:2px; min-width:110px;
+    transition: transform 0.2s;
+  }
+  .slot:hover { transform:scale(1.03); }
+  .slot-time { font-family:'JetBrains Mono'; font-size:10px; font-weight:400; opacity:0.7; }
+  .slot.blue { background: rgba(45,122,255,0.2); border:1px solid rgba(45,122,255,0.3); color: var(--blue-bright); }
+  .slot.teal { background: rgba(0,198,184,0.15); border:1px solid rgba(0,198,184,0.25); color: var(--teal); }
+  .slot.purple { background: rgba(168,85,247,0.15); border:1px solid rgba(168,85,247,0.25); color: #a855f7; }
+  .slot.gold { background: rgba(245,185,66,0.15); border:1px solid rgba(245,185,66,0.25); color: var(--gold); }
+  .slot.empty { background: rgba(255,255,255,0.03); border:1px solid var(--border); color: var(--muted); font-weight:400; font-size:11px; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {}
+  .announce-card {
+    background: var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); margin-bottom:18px; overflow:hidden;
+  }
+  .ann-head {
+    padding:14px 18px; border-bottom:1px solid var(--border);
+    font-size:13px; font-weight:700; display:flex; align-items:center; gap:7px;
+  }
+  .ann-item { padding:14px 18px; border-bottom:1px solid rgba(255,255,255,0.04); cursor:pointer; transition: background 0.15s; }
+  .ann-item:last-child { border-bottom:none; }
+  .ann-item:hover { background: rgba(255,255,255,0.04); }
+  .ann-tag {
+    font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; margin-bottom:6px; display:inline-block;
+  }
+  .tag-exam { background: rgba(239,68,68,0.2); color:#ef4444; }
+  .tag-fee { background: rgba(245,185,66,0.2); color: var(--gold); }
+  .tag-event { background: rgba(45,122,255,0.2); color: var(--blue-bright); }
+  .tag-result { background: rgba(34,197,94,0.2); color:#22c55e; }
+  .ann-text { font-size:12px; font-weight:500; line-height:1.5; margin-bottom:4px; }
+  .ann-date { font-size:11px; color: var(--muted); font-family:'JetBrains Mono'; }
+
+  .cgpa-widget {
+    background: linear-gradient(135deg, #0f2a50, #1a3060);
+    border:1px solid rgba(45,122,255,0.25);
+    border-radius:var(--radius); padding:20px; margin-bottom:18px;
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .cgpa-widget::before {
+    content:''; position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+    width:200px; height:200px;
+    background: radial-gradient(circle, rgba(45,122,255,0.12) 0%, transparent 70%);
+  }
+  .cgpa-label { font-size:11px; color: var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .cgpa-val { font-size:52px; font-weight:800; color: var(--teal); line-height:1; }
+  .cgpa-sub { font-size:12px; color: var(--muted); margin-top:6px; }
+  .cgpa-stars { font-size:18px; margin-top:10px; letter-spacing:4px; }
+  .cgpa-rank {
+    margin-top:14px; background: rgba(0,198,184,0.1);
+    border:1px solid rgba(0,198,184,0.2); border-radius:8px;
+    padding:10px; font-size:12px; color: var(--teal); font-weight:600;
+  }
+
+  .quick-links { background: var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .ql-head { padding:14px 18px; border-bottom:1px solid var(--border); font-size:13px; font-weight:700; display:flex; align-items:center; gap:7px; }
+  .ql-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+  .ql-item {
+    padding:16px 16px; border-right:1px solid rgba(255,255,255,0.04);
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    cursor:pointer; transition: background 0.15s; text-align:center;
+  }
+  .ql-item:hover { background: rgba(255,255,255,0.05); }
+  .ql-item:nth-child(2n) { border-right:none; }
+  .ql-item:nth-last-child(-n+2) { border-bottom:none; }
+  .ql-icon { font-size:22px; margin-bottom:6px; }
+  .ql-label { font-size:11px; color: var(--muted); font-weight:500; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top:1px solid var(--border);
+    padding: 20px 32px; margin-top:20px;
+    display:flex; justify-content:space-between; align-items:center;
+    max-width:1600px; margin:20px auto 0;
+    font-size:12px; color: var(--muted);
+  }
+  footer a { color: var(--blue-bright); text-decoration:none; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .main-wrap > * { animation: fadeUp 0.4s ease forwards; }
+  .main-wrap > *:nth-child(1) { animation-delay:0.05s; }
+  .main-wrap > *:nth-child(2) { animation-delay:0.1s; }
+  .main-wrap > *:nth-child(3) { animation-delay:0.15s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:1200px) {
+    .main-wrap { grid-template-columns: 220px 1fr; }
+    .right-panel { display:none; }
+  }
+  @media (max-width:768px) {
+    .main-wrap { grid-template-columns:1fr; padding:16px; }
+    .sidebar { display:none; }
+    .stats-row { grid-template-columns:repeat(2,1fr); }
+    .header-top { padding:0 16px; }
+    .welcome-time { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">EP</div>
+      <div class="logo-text">
+        <h1>EduPortal</h1>
+        <span>Academic Management System</span>
+      </div>
+    </div>
+    <div class="header-user">
+      <div class="notif-btn">
+        🔔
+        <div class="notif-dot"></div>
+      </div>
+      <div>
+        <div class="user-name">Arjun Reddy</div>
+        <div class="user-roll">22MCS0047</div>
+      </div>
+      <div class="user-avatar">AR</div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-tab active"><span class="tab-icon">🏠</span> Dashboard</button>
+    <button class="nav-tab"><span class="tab-icon">📅</span> Timetable</button>
+    <button class="nav-tab"><span class="tab-icon">📝</span> Attendance</button>
+    <button class="nav-tab"><span class="tab-icon">📊</span> Marks & Grades</button>
+    <button class="nav-tab"><span class="tab-icon">💰</span> Fee Payment</button>
+    <button class="nav-tab"><span class="tab-icon">📚</span> Course Material</button>
+    <button class="nav-tab"><span class="tab-icon">📋</span> Assignments</button>
+    <button class="nav-tab"><span class="tab-icon">🎓</span> Examinations</button>
+    <button class="nav-tab"><span class="tab-icon">📜</span> Results</button>
+    <button class="nav-tab"><span class="tab-icon">⚙️</span> Settings</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="student-card">
+      <div class="s-avatar">AR</div>
+      <div class="s-name">Arjun Reddy</div>
+      <div class="s-id">22MCS0047</div>
+      <div class="s-meta">
+        <div class="s-meta-item">
+          <div class="s-meta-label">Branch</div>
+          <div class="s-meta-value">CSE</div>
+        </div>
+        <div class="s-meta-item">
+          <div class="s-meta-label">Sem</div>
+          <div class="s-meta-value">V</div>
+        </div>
+        <div class="s-meta-item">
+          <div class="s-meta-label">Section</div>
+          <div class="s-meta-value">A</div>
+        </div>
+        <div class="s-meta-item">
+          <div class="s-meta-label">Year</div>
+          <div class="s-meta-value">III</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-menu">
+      <div class="menu-group">
+        <div class="menu-title">Academic</div>
+        <div class="menu-item active"><span class="mi-icon">🏠</span> Dashboard</div>
+        <div class="menu-item"><span class="mi-icon">📊</span> Attendance <span class="menu-badge">87%</span></div>
+        <div class="menu-item"><span class="mi-icon">📝</span> Internal Marks</div>
+        <div class="menu-item"><span class="mi-icon">📋</span> Assignments <span class="menu-badge gold">3</span></div>
+        <div class="menu-item"><span class="mi-icon">📚</span> Study Material</div>
+        <div class="menu-item"><span class="mi-icon">🎓</span> Examination</div>
+        <div class="menu-item"><span class="mi-icon">📜</span> Results</div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title">Administration</div>
+        <div class="menu-item"><span class="mi-icon">💰</span> Fee Details</div>
+        <div class="menu-item"><span class="mi-icon">🏥</span> Scholarship</div>
+        <div class="menu-item"><span class="mi-icon">📅</span> Academic Calendar</div>
+        <div class="menu-item"><span class="mi-icon">📢</span> Announcements <span class="menu-badge">5</span></div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-title">Services</div>
+        <div class="menu-item"><span class="mi-icon">📄</span> Bonafide Certificate</div>
+        <div class="menu-item"><span class="mi-icon">🚌</span> Transport</div>
+        <div class="menu-item"><span class="mi-icon">🏨</span> Hostel</div>
+        <div class="menu-item"><span class="mi-icon">⚙️</span> Settings</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="center">
+    <div class="welcome-bar">
+      <div class="welcome-text">
+        <h2>Good Morning, Arjun! 👋</h2>
+        <p>III Year · Computer Science & Engineering · Section A · Semester V</p>
+      </div>
+      <div class="welcome-time" id="clock">--:--</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card c1">
+        <div class="stat-icon">📊</div>
+        <div class="stat-val blue">87.4%</div>
+        <div class="stat-label">Attendance</div>
+        <div class="att-pill">✅ Eligible</div>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-val green">8.76</div>
+        <div class="stat-label">CGPA</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-icon">📋</div>
+        <div class="stat-val gold">3</div>
+        <div class="stat-label">Pending Assignments</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-val purple">6</div>
+        <div class="stat-label">Active Subjects</div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE TABLE -->
+    <div class="section">
+      <div class="section-head">
+        <h3><span class="sh-icon">📊</span> Subject-wise Attendance — Semester V</h3>
+        <span class="view-all">View Full Report →</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Subject Code</th>
+            <th>Subject Name</th>
+            <th>Faculty</th>
+            <th>Classes Held</th>
+            <th>Attended</th>
+            <th>Attendance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="subj-pill">20CS501</span></td>
+            <td>Compiler Design</td>
+            <td>Dr. K. Suresh</td>
+            <td>48</td>
+            <td>44</td>
+            <td>
+              <div class="att-bar-wrap">
+                <div class="att-bar-track"><div class="att-bar-fill" style="width:91.6%;background:linear-gradient(90deg,#22c55e,#10b981)"></div></div>
+                <div class="att-pct">91.6%</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="subj-pill">20CS502</span></td>
+            <td>Machine Learning</td>
+            <td>Dr. P. Anjali</td>
+            <td>52</td>
+            <td>46</td>
+            <td>
+              <div class="att-bar-wrap">
+                <div class="att-bar-track"><div class="att-bar-fill" style="width:88.4%;background:linear-gradient(90deg,#22c55e,#10b981)"></div></div>
+                <div class="att-pct">88.4%</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="subj-pill">20CS503</span></td>
+            <td>Database Systems</td>
+            <td>Prof. R. Vikram</td>
+            <td>45</td>
+            <td>38</td>
+            <td>
+              <div class="att-bar-wrap">
+                <div class="att-bar-track"><div class="att-bar-fill" style="width:84.4%;background:linear-gradient(90deg,#f5b942,#f97316)"></div></div>
+                <div class="att-pct">84.4%</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="subj-pill">20CS504</span></td>
+            <td>Computer Networks</td>
+            <td>Dr. S. Priya</td>
+            <td>50</td>
+            <td>40</td>
+            <td>
+              <div class="att-bar-wrap">
+                <div class="att-bar-track"><div class="att-bar-fill" style="width:80%;background:linear-gradient(90deg,#f5b942,#f97316)"></div></div>
+                <div class="att-pct">80.0%</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="subj-pill">20CS505</span></td>
+            <td>Software Engineering</td>
+            <td>Prof. M. Rao</td>
+            <td>44</td>
+            <td>34</td>
+            <td>
+              <div class="att-bar-wrap">
+                <div class="att-bar-track"><div class="att-bar-fill" style="width:77.2%;background:linear-gradient(90deg,#ef4444,#f97316)"></div></div>
+                <div class="att-pct" style="color:#ef4444">77.2% ⚠</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="subj-pill">20CS506</span></td>
+            <td>Cloud Computing</td>
+            <td>Dr. T. Kishore</td>
+            <td>40</td>
+            <td>36</td>
+            <td>
+              <div class="att-bar-wrap">
+                <div class="att-bar-track"><div class="att-bar-fill" style="width:90%;background:linear-gradient(90deg,#22c55e,#10b981)"></div></div>
+                <div class="att-pct">90.0%</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- MARKS TABLE -->
+    <div class="section">
+      <div class="section-head">
+        <h3><span class="sh-icon">📝</span> Internal Assessment Marks</h3>
+        <span class="view-all">Detailed View →</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Mid-1</th>
+            <th>Mid-2</th>
+            <th>Assignment</th>
+            <th>Total (50)</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Compiler Design</td>
+            <td>28/30</td>
+            <td>26/30</td>
+            <td>9/10</td>
+            <td><strong>46</strong></td>
+            <td><span class="grade-badge grade-A">A+</span></td>
+          </tr>
+          <tr>
+            <td>Machine Learning</td>
+            <td>25/30</td>
+            <td>27/30</td>
+            <td>8/10</td>
+            <td><strong>43</strong></td>
+            <td><span class="grade-badge grade-A">A</span></td>
+          </tr>
+          <tr>
+            <td>Database Systems</td>
+            <td>22/30</td>
+            <td>24/30</td>
+            <td>8/10</td>
+            <td><strong>39</strong></td>
+            <td><span class="grade-badge grade-B">B+</span></td>
+          </tr>
+          <tr>
+            <td>Computer Networks</td>
+            <td>20/30</td>
+            <td>22/30</td>
+            <td>7/10</td>
+            <td><strong>36</strong></td>
+            <td><span class="grade-badge grade-B">B</span></td>
+          </tr>
+          <tr>
+            <td>Software Engineering</td>
+            <td>24/30</td>
+            <td>25/30</td>
+            <td>9/10</td>
+            <td><strong>41</strong></td>
+            <td><span class="grade-badge grade-A">A</span></td>
+          </tr>
+          <tr>
+            <td>Cloud Computing</td>
+            <td>27/30</td>
+            <td>28/30</td>
+            <td>10/10</td>
+            <td><strong>47</strong></td>
+            <td><span class="grade-badge grade-A">A+</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div class="section">
+      <div class="section-head">
+        <h3><span class="sh-icon">📅</span> This Week's Timetable</h3>
+        <span class="view-all">Full Timetable →</span>
+      </div>
+      <div class="timetable-grid">
+        <div class="day-row">
+          <div class="day-label">Monday</div>
+          <div class="slots">
+            <div class="slot blue"><span>Compiler Design</span><span class="slot-time">9:00 – 10:00</span></div>
+            <div class="slot teal"><span>Machine Learning</span><span class="slot-time">10:00 – 11:00</span></div>
+            <div class="slot empty"><span>Break</span><span class="slot-time">11:00 – 11:30</span></div>
+            <div class="slot purple"><span>DB Systems Lab</span><span class="slot-time">11:30 – 1:30</span></div>
+            <div class="slot gold"><span>Cloud Computing</span><span class="slot-time">2:30 – 3:30</span></div>
+          </div>
+        </div>
+        <div class="day-row">
+          <div class="day-label">Tuesday</div>
+          <div class="slots">
+            <div class="slot teal"><span>Comp. Networks</span><span class="slot-time">9:00 – 10:00</span></div>
+            <div class="slot purple"><span>Software Engg.</span><span class="slot-time">10:00 – 11:00</span></div>
+            <div class="slot blue"><span>Compiler Design</span><span class="slot-time">11:30 – 12:30</span></div>
+            <div class="slot gold"><span>ML Lab</span><span class="slot-time">2:30 – 4:30</span></div>
+          </div>
+        </div>
+        <div class="day-row">
+          <div class="day-label">Wednesday</div>
+          <div class="slots">
+            <div class="slot gold"><span>Cloud Computing</span><span class="slot-time">9:00 – 10:00</span></div>
+            <div class="slot blue"><span>DB Systems</span><span class="slot-time">10:00 – 11:00</span></div>
+            <div class="slot teal"><span>Machine Learning</span><span class="slot-time">11:30 – 12:30</span></div>
+            <div class="slot purple"><span>Networks Lab</span><span class="slot-time">2:30 – 4:30</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="cgpa-widget">
+      <div class="cgpa-label">Overall CGPA</div>
+      <div class="cgpa-val">8.76</div>
+      <div class="cgpa-sub">Out of 10.0 · Semester V</div>
+      <div class="cgpa-stars">⭐⭐⭐⭐</div>
+      <div class="cgpa-rank">🏆 Top 12% of the Class</div>
+    </div>
+
+    <div class="announce-card">
+      <div class="ann-head">📢 Announcements</div>
+      <div class="ann-item">
+        <div class="ann-tag tag-exam">Examination</div>
+        <div class="ann-text">Mid-2 Exams scheduled from April 14–20, 2025</div>
+        <div class="ann-date">Mar 22, 2025</div>
+      </div>
+      <div class="ann-item">
+        <div class="ann-tag tag-result">Result</div>
+        <div class="ann-text">Semester IV results declared. Check portal for details.</div>
+        <div class="ann-date">Mar 20, 2025</div>
+      </div>
+      <div class="ann-item">
+        <div class="ann-tag tag-fee">Fee</div>
+        <div class="ann-text">Last date for Semester V fee payment is March 31, 2025</div>
+        <div class="ann-date">Mar 18, 2025</div>
+      </div>
+      <div class="ann-item">
+        <div class="ann-tag tag-event">Event</div>
+        <div class="ann-text">Tech Fest "INOVATE 2025" — April 5–6. Register now!</div>
+        <div class="ann-date">Mar 15, 2025</div>
+      </div>
+      <div class="ann-item">
+        <div class="ann-tag tag-exam">Workshop</div>
+        <div class="ann-text">AI/ML workshop by industry experts on March 28</div>
+        <div class="ann-date">Mar 12, 2025</div>
+      </div>
+    </div>
+
+    <div class="quick-links">
+      <div class="ql-head">⚡ Quick Access</div>
+      <div class="ql-grid">
+        <div class="ql-item"><div class="ql-icon">📄</div><div class="ql-label">Bonafide</div></div>
+        <div class="ql-item"><div class="ql-icon">💰</div><div class="ql-label">Pay Fee</div></div>
+        <div class="ql-item"><div class="ql-icon">📥</div><div class="ql-label">Materials</div></div>
+        <div class="ql-item"><div class="ql-icon">📜</div><div class="ql-label">Transcript</div></div>
+        <div class="ql-item"><div class="ql-icon">🏥</div><div class="ql-label">Leave App</div></div>
+        <div class="ql-item"><div class="ql-icon">🚌</div><div class="ql-label">Transport</div></div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 EduPortal — Academic Management System. All rights reserved.</span>
+  <span><a href="#">Help Desk</a> · <a href="#">Privacy Policy</a> · <a href="#">Contact IT Support</a></span>
+</footer>
+
+<script>
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Nav tab switching
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Menu item switching
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
